@@ -1,0 +1,32 @@
+# Direct dependencies only.
+# Generate the full lockfile with:
+#   pip-compile requirements.in -o requirements.txt
+#
+# Or if using pip-tools:
+#   pip install pip-tools
+#   pip-compile requirements.in
+
+# Web framework & server
+fastapi>=0.135.2
+uvicorn[standard]>=0.42.0
+
+# AI pipeline orchestration
+pipecat-ai>=0.0.108
+
+# Google AI services (Gemini, STT, TTS)
+google-genai>=1.69.0
+google-cloud-speech>=2.38.0
+google-cloud-texttospeech>=2.35.0
+google-auth>=2.49.1
+
+# Database (Cloud SQL + asyncpg)
+asyncpg>=0.31.0
+cloud-sql-python-connector[asyncpg]>=1.20.1
+
+# Cache (GCP Memorystore for Redis/Valkey)
+redis[hiredis]>=5.0.0
+
+# Utilities
+loguru>=0.7.3
+python-dotenv>=1.2.2
+websockets>=16.0

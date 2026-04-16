@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FirstCry Voice Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    </noscript>
+    <script type="module" crossorigin src="/assets/index-CK-II2ON.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-ZRlSpSw_.css">
+  </head>
+  <body>
+    <!-- Login Overlay -->
+    <div id="login-screen" class="login-overlay" role="dialog" aria-label="Login">
+      <div class="login-modal">
+        <!-- Step 1: Login -->
+        <div id="login-step" class="login-step">
+          <div class="logo-icon" style="margin: 0 auto 20px;">
+            <i class="fas fa-baby" aria-hidden="true"></i>
+          </div>
+          <h2><span class="brand-first">First</span><span class="brand-cry">Cry</span></h2>
+          <p style="color: var(--text-muted); margin-bottom: 20px;">Voice Assistant — Please login</p>
+          <form id="login-form" autocomplete="off">
+            <div class="setting">
+              <input type="text" id="login-username" placeholder="Username" required aria-label="Username" />
+            </div>
+            <div class="setting">
+              <input type="password" id="login-password" placeholder="Password" required aria-label="Password" />
+            </div>
+            <p id="login-error" class="error-msg" style="display:none; color: var(--error-color); margin-bottom: 15px; font-size: 0.9rem;" role="alert">Invalid username or password</p>
+            <button type="submit" class="login-btn">Login</button>
+          </form>
+        </div>
+        <!-- Step 2: Customer Selection -->
+        <div id="customer-step" class="login-step" style="display: none;">
+          <h2 style="margin-bottom: 5px;"><span class="brand-first">First</span><span class="brand-cry">Cry</span></h2>
+          <p style="color: var(--text-muted); margin-bottom: 15px;">Select a customer to start the call</p>
+          <div class="setting" style="margin-bottom: 12px;">
+            <input type="text" id="customer-search" placeholder="Search by name, email, or city..." aria-label="Search customers" />
+          </div>
+          <div id="customer-list" class="customer-list" role="radiogroup" aria-label="Select customer">
+            <p class="loading-customers" style="text-align:center; color: var(--text-muted);">Type to search customers...</p>
+          </div>
+          <div class="customer-actions">
+            <button id="view-profile-btn" class="login-btn profile-btn" disabled aria-label="View customer profile">View Profile</button>
+            <button id="start-call-btn" class="login-btn" disabled aria-label="Start voice call">Start Call</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Profile Modal -->
+    <div id="profile-overlay" class="modal-overlay" style="display: none;" role="dialog" aria-label="Customer profile">
+      <div class="modal-content" style="max-width: 600px; text-align: left;">
+        <h2 id="profile-title" style="text-align: center;"></h2>
+        <div id="profile-content"></div>
+        <button id="profile-close" class="login-btn" style="margin-top: 20px;" aria-label="Close profile">Close</button>
+      </div>
+    </div>
+
+    <div class="container" id="app-container" style="display:none">
+      <header class="header" role="banner">
+        <div class="logo">
+          <div class="logo-icon" aria-hidden="true">
+            <i class="fas fa-baby"></i>
+          </div>
+          <div class="logo-text">
+            <h1><span class="brand-first">First</span><span class="brand-cry">Cry</span> <span class="brand-sub">Voice Assistant</span></h1>
+            <p><i class="fas fa-heart" style="color:#FF6B81;font-size:0.7rem" aria-hidden="true"></i> Baby Care, Kids Fashion & More | Powered by Gemini Live</p>
+          </div>
+        </div>
+        <div class="status-bar">
+          <div class="status" role="status" aria-live="polite">
+            <span id="status-indicator" class="disconnected" aria-hidden="true"></span>
+            <span id="connection-status">Disconnected</span>
+          </div>
+          <div class="controls">
+            <button id="connect-btn" aria-label="Connect to voice assistant">Connect</button>
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+              <i class="fas fa-moon"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main class="main-content" role="main">
+        <div class="left-panel">
+          <div class="tile voice-controls">
+            <h3><i class="fas fa-microphone-alt" aria-hidden="true"></i> Voice Controls</h3>
+            <div class="voice-status-container">
+              <div class="status-indicator listening" id="listening-indicator" aria-label="Listening status">
+                <div class="dot"></div>
+                <span>Listening</span>
+              </div>
+              <div class="status-indicator speaking" id="speaking-indicator" aria-label="Speaking status">
+                <div class="dot"></div>
+                <span>Speaking</span>
+              </div>
+            </div>
+            <div class="voice-buttons">
+              <button id="mic-toggle-btn" class="stop-btn" disabled aria-label="Toggle microphone" title="Toggle microphone (Space)">
+                <i class="fas fa-microphone-slash"></i>
+              </button>
+              <div class="dots-container" id="dots-container" aria-hidden="true" style="position: absolute; bottom: -20px;">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+            </div>
+            <p class="voice-status" role="status" aria-live="polite">Click to start conversation</p>
+            <p class="keyboard-hint">Space = mic toggle &middot; Esc = disconnect</p>
+          </div>
+          <div class="tile bot-configuration">
+            <h3><i class="fas fa-cog" aria-hidden="true"></i> Bot Configuration</h3>
+            <div class="setting">
+              <label for="gemini-model-select">Model</label>
+              <select id="gemini-model-select">
+                <option value="gemini-3.1-flash-live-preview" selected>gemini-3.1-flash-live-preview (AI Studio)</option>
+                <option value="gemini-2.5-flash-native-audio-latest">gemini-2.5-flash-native-audio-latest (AI Studio)</option>
+              </select>
+            </div>
+            <div class="setting">
+              <label for="gemini-voice-select">Voice</label>
+              <select id="gemini-voice-select">
+                <option value="Achernar">Achernar (Female)</option>
+                <option value="Achird">Achird (Male)</option>
+                <option value="Algenib">Algenib (Male)</option>
+                <option value="Algieba">Algieba (Male)</option>
+                <option value="Alnilam">Alnilam (Male)</option>
+                <option value="Aoede" selected>Aoede (Female)</option>
+                <option value="Autonoe">Autonoe (Female)</option>
+                <option value="Callirrhoe">Callirrhoe (Female)</option>
+                <option value="Charon">Charon (Male)</option>
+                <option value="Despina">Despina (Female)</option>
+                <option value="Enceladus">Enceladus (Male)</option>
+                <option value="Erinome">Erinome (Female)</option>
+                <option value="Fenrir">Fenrir (Male)</option>
+                <option value="Gacrux">Gacrux (Female)</option>
+                <option value="Iapetus">Iapetus (Male)</option>
+                <option value="Kore">Kore (Female)</option>
+                <option value="Laomedeia">Laomedeia (Female)</option>
+                <option value="Leda">Leda (Female)</option>
+                <option value="Orus">Orus (Male)</option>
+                <option value="Pulcherrima">Pulcherrima (Female)</option>
+                <option value="Puck">Puck (Male)</option>
+                <option value="Rasalgethi">Rasalgethi (Male)</option>
+                <option value="Sadachbia">Sadachbia (Male)</option>
+                <option value="Sadaltager">Sadaltager (Male)</option>
+                <option value="Schedar">Schedar (Male)</option>
+                <option value="Sulafat">Sulafat (Female)</option>
+                <option value="Umbriel">Umbriel (Male)</option>
+                <option value="Vindemiatrix">Vindemiatrix (Female)</option>
+                <option value="Zephyr">Zephyr (Female)</option>
+                <option value="Zubenelgenubi">Zubenelgenubi (Male)</option>
+              </select>
+            </div>
+            <div class="setting">
+              <label for="gemini-language-select">Language</label>
+              <select id="gemini-language-select">
+                <option value="en-IN" selected>English (India)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="en-US">English (US)</option>
+                <option value="bn-IN">Bengali</option>
+                <option value="gu-IN">Gujarati</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="kn-IN">Kannada</option>
+                <option value="ml-IN">Malayalam</option>
+                <option value="mr-IN">Marathi</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="te-IN">Telugu</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="tile transcript-panel">
+            <h3><i class="fas fa-comments" aria-hidden="true"></i> Transcription</h3>
+            <div id="transcript-log" class="transcript-log" role="log" aria-live="polite" aria-label="Conversation transcript">
+              <p class="transcript-empty">Conversation will appear here...</p>
+            </div>
+            <button id="clear-transcript-btn" class="clear-btn" aria-label="Clear transcript">Clear</button>
+          </div>
+          <div class="tile system-status mobile-hide">
+            <h3><i class="fas fa-server" aria-hidden="true"></i> System Status</h3>
+            <div class="status-badges">
+              <div class="status-item">
+                <span>Connection</span>
+                <span id="connection-light" class="light inactive">Inactive</span>
+              </div>
+              <div class="status-item">
+                <span>Microphone</span>
+                <span id="mic-light" class="light idle">Idle</span>
+              </div>
+              <div class="status-item">
+                <span>Speaker</span>
+                <span id="speaker-light" class="light silent">Silent</span>
+              </div>
+            </div>
+          </div>
+          <div class="tile debug-container mobile-hide">
+            <h3><i class="fas fa-bug" aria-hidden="true"></i> Debug Info</h3>
+            <div id="debug-log" class="debug-log" role="log" aria-label="Debug log"></div>
+          </div>
+        </div>
+      </main>
+      <footer class="footer">
+        <p><i class="fas fa-baby" aria-hidden="true"></i> FirstCry Voice Assistant | Built with Pipecat + Gemini Live</p>
+      </footer>
+    </div>
+    <audio id="bot-audio" autoplay playsinline></audio>
+  </body>
+</html>
