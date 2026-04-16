@@ -1,0 +1,44 @@
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/voicebot-repo/voicebot:$COMMIT_SHA'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/voicebot-repo/voicebot:latest'
+      - '.'
+    id: 'build'
+
+  # Push both tags to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '--all-tags', 'us-central1-docker.pkg.dev/$PROJECT_ID/voicebot-repo/voicebot']
+    id: 'push'
+    waitFor: ['build']
+
+  # Deploy to GKE
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gcloud container clusters get-credentials voicebot-cluster \
+          --zone=$_ZONE --project=$PROJECT_ID
+        kubectl set image deployment/voicebot \
+          voicebot=us-central1-docker.pkg.dev/$PROJECT_ID/voicebot-repo/voicebot:$COMMIT_SHA
+        kubectl rollout status deployment/voicebot --timeout=120s
+    id: 'deploy'
+    waitFor: ['push']
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/voicebot-repo/voicebot:$COMMIT_SHA'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/voicebot-repo/voicebot:latest'
+
+substitutions:
+  _ZONE: us-central1-a
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+timeout: '900s'
