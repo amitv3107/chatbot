@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voicebot
+  namespace: default
+  labels:
+    app: voicebot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: voicebot
+  template:
+    metadata:
+      labels:
+        app: voicebot
+    spec:
+      serviceAccountName: voicebot-ksa
+      containers:
+        - name: voicebot
+          image: us-central1-docker.pkg.dev/voicebot-pipecat-007/voicebot-repo/voicebot:ai-studio-v15
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 7860
+          envFrom:
+            - configMapRef:
+                name: voicebot-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: voicebot-db-secret
+                  key: password
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: voicebot-gemini-secret
+                  key: api-key
+            - name: AUTH_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: voicebot-auth-secret
+                  key: username
+            - name: AUTH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: voicebot-auth-secret
+                  key: password
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: voicebot-auth-secret
+                  key: session-secret
+          resources:
+            requests:
+              cpu: "1"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 7860
+              scheme: HTTPS
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 7860
+              scheme: HTTPS
+            initialDelaySeconds: 30
+            periodSeconds: 20
